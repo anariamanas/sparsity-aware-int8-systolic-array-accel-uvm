@@ -1,45 +1,83 @@
 
-# Verilog / SystemVerilog simulation outputs
-*.vcd
-*.fst
-*.lxt
-*.lxt2
-*.vvp
-*.wlf
-*.vpd
-
-# Questa / ModelSim
+# ==========================================
+# Simulation Build & Logs
+# ==========================================
 work/
+obj_dir/
+simv*
+csrc/
+xcelium.d/
+INCA_libs/
+cov_work/
+coverage.dat
+*.log
+*.jou
+*.str
 transcript
 vsim.wlf
 modelsim.ini
 
-# Vivado generated files
-.Xil/
-*.jou
-*.log
-*.str
-*.pb
+# Simulation databases
+*.ucdb
+*.vdb
+*.wdb
+*.vpd
+
+# ==========================================
+# Waveforms & Switching Activity Files
+# ==========================================
+*.vcd
+*.fst
+*.fsdb
+*.ghw
+*.saif
+*.shm/
+
+# ==========================================
+# Vivado / FPGA Generated Outputs
+# ==========================================
+*.runs/
 *.cache/
 *.hw/
-*.runs/
-*.sim/
-*.gen/
 *.ip_user_files/
-
-# Synthesis and implementation outputs
-*.edf
-*.dcp
+*.sim/
+.Xil/
 *.bit
-*.bin
-*.mcs
+*.ltx
+*.dcp
 
-# Temporary files
-*.tmp
-*.bak
-*.swp
-*~
+# ==========================================
+# OpenLane / ASIC Generated Outputs
+# ==========================================
+runs/
+*.gds
+*.gds.gz
+*.def
+*.lef
+*.lib
+*.db
+*.sdf
+*.spef
 
-# OS files
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ==========================================
+# OS & Editor Files
+# ==========================================
 .DS_Store
 Thumbs.db
+.vscode/
+
+# ==========================================
+# Temporary Files
+# ==========================================
+*.tmp
+*.bak
+*~
