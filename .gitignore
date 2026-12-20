@@ -1,0 +1,45 @@
+
+# Verilog / SystemVerilog simulation outputs
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.vvp
+*.wlf
+*.vpd
+
+# Questa / ModelSim
+work/
+transcript
+vsim.wlf
+modelsim.ini
+
+# Vivado generated files
+.Xil/
+*.jou
+*.log
+*.str
+*.pb
+*.cache/
+*.hw/
+*.runs/
+*.sim/
+*.gen/
+*.ip_user_files/
+
+# Synthesis and implementation outputs
+*.edf
+*.dcp
+*.bit
+*.bin
+*.mcs
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
