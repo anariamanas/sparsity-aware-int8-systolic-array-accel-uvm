@@ -4,7 +4,7 @@ PE = rtl/processing_element/pe_sparse.v
 RTL = $(PE) rtl/systolic_array/delay_line.v rtl/systolic_array/systolic_array.v
 FLAGS = --binary --timing --assert --trace --timescale 1ns/1ps -DUSE_SVA --output-split 0
 .PHONY: test init python lint pe array demo icarus
-test: python lint pe array
+test: python lint pe array reset-test
 init:
 	mkdir -p build results/simulation
 python:
@@ -23,3 +23,8 @@ icarus: init
 	iverilog -g2001 -s systolic_array -o build/rtl $(RTL)
 	iverilog -g2012 -s array_tb -Parray_tb.N=$(N) -o build/grid tb/array_tb.sv $(RTL)
 	vvp build/grid
+
+.PHONY: reset-test
+reset-test: init
+	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/reset$(N) tb/reset_tb.sv $(RTL)
+	build/reset$(N)/Vreset_tb
