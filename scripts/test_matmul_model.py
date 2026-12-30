@@ -14,6 +14,7 @@ WHAT IS CHECKED
  TEST 3 : bad mode names are rejected
  TEST 4 : negative numbers and corner values work
  TEST 5 : skip counting is exactly right
+ TEST 6 : empty weight rows are rejected
 =====================================================================
 """
 
@@ -23,6 +24,10 @@ from matmul_model import matmul, wrap_to_int32
 
 
 class TestMatmulModel(unittest.TestCase):
+    def test_empty_weight_row(self):
+        with self.assertRaises(ValueError):
+            matmul([[1]], [[]])
+
 
     # ---------------------------------------------------------
     # TEST 1 : all three modes must give the same answer

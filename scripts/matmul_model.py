@@ -95,6 +95,8 @@ def check_matrix(matrix, name):
 
     rows = len(matrix)
     cols = len(matrix[0])
+    if cols == 0:
+        raise ValueError(name + " must have at least one column")
 
     for i in range(rows):
         if len(matrix[i]) != cols:
