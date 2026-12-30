@@ -11,7 +11,7 @@ Verifies:
 
 import unittest
 
-from golden import matmul, wrap_int32
+from matmul_model import matmul, wrap_int32
 
 
 class TestGoldenModel(unittest.TestCase):
