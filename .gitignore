@@ -81,3 +81,5 @@ Thumbs.db
 *.tmp
 *.bak
 *~
+*.vvp
+results/simulation/
