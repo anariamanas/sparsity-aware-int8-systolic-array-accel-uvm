@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 //=====================================================================
 // Module   : pe_sparse
 // File     : rtl/processing_element/pe_sparse.v

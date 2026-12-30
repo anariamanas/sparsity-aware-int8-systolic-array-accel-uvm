@@ -28,3 +28,9 @@ icarus: init
 reset-test: init
 	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/reset$(N) tb/reset_tb.sv $(RTL)
 	build/reset$(N)/Vreset_tb
+
+.PHONY: pe-exhaustive
+
+pe-exhaustive: init
+	iverilog -g2012 -Wall -s pe_exhaustive_tb -o build/pe_exhaustive.vvp tb/pe_exhaustive_tb.sv $(PE)
+	vvp build/pe_exhaustive.vvp
