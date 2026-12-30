@@ -16,7 +16,7 @@ pe: init
 	build/pe/Vpe_sparse_tb
 array demo: init
 	python3 scripts/vectors.py $(N)
-	$(VERILATOR) $(FLAGS) --top-module array_tb -GN=$(N) --Mdir build/grid$(N) tb/array_tb.sv $(RTL)
+	$(VERILATOR) $(FLAGS) --top-module array_tb -GN=$(N) --Mdir build/grid$(N) tb/array_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv
 	build/grid$(N)/Varray_tb $(if $(filter demo,$@),+demo +wave)
 icarus: init
 	python3 scripts/vectors.py $(N)
@@ -26,7 +26,7 @@ icarus: init
 
 .PHONY: reset-test
 reset-test: init
-	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/reset$(N) tb/reset_tb.sv $(RTL)
+	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/reset$(N) tb/reset_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv
 	build/reset$(N)/Vreset_tb
 
 .PHONY: pe-exhaustive

@@ -14,14 +14,6 @@ module array_tb #(parameter N=4);
     logic [8*N-1:0] w [0:N-1], a [0:31];
     logic [32*N-1:0] expected [0:31], rectified [0:31];
 
-`ifdef USE_SVA
-    assert property (@(posedge clk) disable iff (!rst_n)
-        y_valid && !y_ready |=> y_valid && $stable({result,relu,y_last,skip_count}));
-    assert property (@(posedge clk) disable iff (!rst_n) y_last |-> y_valid);
-    assert property (@(posedge clk) disable iff (!rst_n)
-        done |-> $past(y_valid && y_ready && y_last));
-`endif
-
     task automatic run_tile(input integer sel, input bit stress);
         integer sent, received, tick, active, i;
         integer due [0:31];
