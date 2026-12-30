@@ -1,255 +1,291 @@
 """
-Golden Reference Model
-Sparsity-Aware INT8 Systolic Array AI Accelerator
+=====================================================================
+ MATRIX MULTIPLICATION MODEL
+ (Reference model for the Sparsity-Aware INT8 Systolic Array)
+=====================================================================
 
-This module implements a mathematical reference model for
-signed INT8 matrix multiplication with signed INT32 accumulation.
+WHAT THIS FILE IS
+-----------------
+A simple Python program that computes the same math our hardware
+will compute. The RTL testbench will compare its output against
+this model. If they match, the hardware is correct.
 
-Supported modes:
-    V0 : Dense MAC
-    V1 : Weight-zero skipping
-    V2 : Weight-zero and activation-zero skipping
+THE MATH
+--------
+    Y = A x W
 
-This is a mathematical model, not a cycle-accurate RTL model.
+    A = activation matrix (INT8 numbers : -128 to +127)
+    W = weight matrix     (INT8 numbers : -128 to +127)
+    Y = output matrix     (INT32 numbers)
+
+THE THREE HARDWARE MODES
+------------------------
+    "V0" : dense mode      -> always multiply
+    "V1" : weight skipping -> skip the multiply if weight is 0
+    "V2" : full skipping   -> skip if weight is 0 OR activation is 0
+
+THE SPARSITY IDEA
+-----------------
+    5 x 0 = 0
+    0 x 7 = 0
+    0 x 0 = 0
+
+A multiply with a zero operand adds nothing to the answer.
+So the hardware can SKIP those multiplies to reduce switching
+activity, which reduces dynamic power.
+
+All three modes MUST produce exactly the same matrix Y.
+Skipping saves work. It never changes the math.
+=====================================================================
 """
 
 
-INT8_MIN = -128
-INT8_MAX = 127
+# ---------------------------------------------------------------
+# STEP 1 : Number limits (same limits as the hardware registers)
+# ---------------------------------------------------------------
 
-INT32_MIN = -(1 << 31)
-INT32_MAX = (1 << 31) - 1
+INT8_MIN = -128          # smallest INT8
+INT8_MAX = 127           # largest  INT8
 
-VALID_MODES = ("V0", "V1", "V2")
+INT32_MIN = -2147483648  # -2^31
+INT32_MAX = 2147483647   #  2^31 - 1
+
+MODES = ["V0", "V1", "V2"]
 
 
-def wrap_int32(value):
+# ---------------------------------------------------------------
+# STEP 2 : INT32 wrap-around (copies hardware overflow behavior)
+# ---------------------------------------------------------------
+
+def wrap_to_int32(value):
     """
-    Convert an integer to signed INT32 using two's-complement
-    wraparound, matching hardware overflow behavior.
+    A 32-bit hardware register cannot hold numbers past INT32_MAX.
+    If the math goes past the limit, the register wraps around.
+
+    Example:
+        wrap_to_int32(2147483648)  ->  -2147483648
     """
 
+    # Keep only the lowest 32 bits (like a real register does)
     value = value & 0xFFFFFFFF
 
+    # If bit 31 is set, the number is negative in two's complement
     if value >= 0x80000000:
-        value -= 0x100000000
+        value = value - 0x100000000
 
     return value
 
 
-def validate_matrix(matrix, name):
+# ---------------------------------------------------------------
+# STEP 3 : Check the input matrices are valid
+# ---------------------------------------------------------------
+
+def check_matrix(matrix, name):
     """
-    Validate matrix dimensions and signed INT8 operand values.
+    Makes sure a matrix is valid:
+      - not empty
+      - every row has the same length
+      - every value is an integer inside the INT8 range
+
+    If something is wrong, raise an error.
     """
 
-    if not isinstance(matrix, list) or not matrix:
-        raise ValueError(f"{name} must be a non-empty matrix")
+    if not matrix:
+        raise ValueError(name + " is empty")
 
-    if not isinstance(matrix[0], list) or not matrix[0]:
-        raise ValueError(f"{name} must contain non-empty rows")
+    rows = len(matrix)
+    cols = len(matrix[0])
 
-    num_cols = len(matrix[0])
-
-    for row in matrix:
-
-        if not isinstance(row, list) or len(row) != num_cols:
+    for i in range(rows):
+        if len(matrix[i]) != cols:
             raise ValueError(
-                f"{name} must have consistent row lengths"
-            )
+                name + " : row " + str(i) +
+                " has a different length than row 0")
 
-        for value in row:
+        for j in range(cols):
+            value = matrix[i][j]
 
-            if type(value) is not int:
+            if not isinstance(value, int):
                 raise ValueError(
-                    f"{name} must contain integer values"
-                )
+                    name + " : value at [" + str(i) + "][" + str(j) +
+                    "] is not an integer")
 
-            if not INT8_MIN <= value <= INT8_MAX:
+            if value < INT8_MIN or value > INT8_MAX:
                 raise ValueError(
-                    f"{name} value {value} is outside signed INT8 range"
-                )
+                    name + " : value " + str(value) +
+                    " is outside INT8 range (-128 to +127)")
 
+
+# ---------------------------------------------------------------
+# STEP 4 : Should this one multiply be skipped?
+# ---------------------------------------------------------------
 
 def should_skip(activation, weight, mode):
     """
-    Determine whether a MAC operation should be skipped.
+    Returns True if the hardware can skip this multiply.
     """
 
     if mode == "V0":
-        return False
+        return False                          # dense : never skip
 
     if mode == "V1":
-        return weight == 0
+        return weight == 0                    # skip zero weights
 
     if mode == "V2":
-        return weight == 0 or activation == 0
+        return weight == 0 or activation == 0 # skip both kinds
 
-    raise ValueError(f"Invalid sparsity mode: {mode}")
+    raise ValueError("Unknown mode : " + str(mode))
 
+
+# ---------------------------------------------------------------
+# STEP 5 : The main matrix multiplication
+# ---------------------------------------------------------------
 
 def matmul(A, W, mode="V0"):
     """
-    Perform sparsity-aware matrix multiplication.
+    Computes  Y = A x W  and counts the skipped multiplies.
 
-    Mathematical operation:
-        Y = A x W
-
-        Y[i][j] = sum(A[i][k] * W[k][j])
-
-    Parameters
-    ----------
-    A : list of lists
-        Signed INT8 activation matrix of size M x K.
-
-    W : list of lists
-        Signed INT8 weight matrix of size K x N.
-
-    mode : str
-        V0 : Dense MAC.
-        V1 : Weight-zero skipping.
-        V2 : Weight-zero and activation-zero skipping.
-
-    Returns
-    -------
-    Y : list of lists
-        Signed INT32 output matrix of size M x N.
-
-    stats : dict
-        Total, executed and skipped MAC operation counts.
+    Returns:
+        Y     : the output matrix (list of lists)
+        stats : a dictionary of counters
     """
 
-    # Validate sparsity mode
-    if mode not in VALID_MODES:
-        raise ValueError(f"Invalid sparsity mode: {mode}")
+    # ---- 5a. Check the inputs ----
+    if mode not in MODES:
+        raise ValueError("Unknown mode : " + str(mode))
 
-    # Validate input matrices
-    validate_matrix(A, "Activation matrix")
-    validate_matrix(W, "Weight matrix")
+    check_matrix(A, "A")
+    check_matrix(W, "W")
 
-    # Matrix dimensions
+    # ---- 5b. Matrix sizes ----
+    # A is (M x K), W is (K x N)
     M = len(A)
     K = len(A[0])
     N = len(W[0])
 
-    # Check matrix multiplication compatibility
+    # Rule of matrix multiplication:
+    # columns of A must equal rows of W
     if K != len(W):
         raise ValueError(
-            "Matrix dimension mismatch: "
-            "columns of A must equal rows of W"
-        )
+            "Cannot multiply : A is " + str(M) + "x" + str(K) +
+            " but W is " + str(len(W)) + "x" + str(N))
 
-    # Initialize output matrix
-    Y = [[0 for _ in range(N)] for _ in range(M)]
-
-    # Initialize MAC counters
+    # ---- 5c. Counters ----
     total_macs = 0
     executed_macs = 0
     skipped_macs = 0
 
-    # Matrix multiplication
+    # ---- 5d. Y starts as all zeros (size M x N) ----
+    Y = []
     for i in range(M):
+        row = []
         for j in range(N):
+            row.append(0)
+        Y.append(row)
 
-            acc = 0
+    # ---- 5e. The triple loop : the heart of the operation ----
+    for i in range(M):            # every row    of A
+        for j in range(N):        # every column of W
 
-            for k in range(K):
+            acc = 0               # one output element = running sum
 
-                activation = A[i][k]
-                weight = W[k][j]
+            for k in range(K):    # multiply and add, K times
 
-                total_macs += 1
+                a = A[i][k]       # one activation
+                w = W[k][j]       # one weight
 
-                # Sparsity-aware MAC gating
-                if should_skip(activation, weight, mode):
-                    skipped_macs += 1
-                    continue
+                total_macs = total_macs + 1
 
-                # Signed INT8 x INT8 multiplication
-                product = activation * weight
+                # Sparsity check : can we skip this multiply?
+                if should_skip(a, w, mode):
+                    skipped_macs = skipped_macs + 1
+                    continue      # jump over the multiply
 
-                # Signed INT32 accumulation with wraparound
-                acc = wrap_int32(acc + product)
+                # Normal path : multiply, add, wrap to INT32
+                acc = wrap_to_int32(acc + a * w)
+                executed_macs = executed_macs + 1
 
-                executed_macs += 1
-
-            # Store final accumulated result
             Y[i][j] = acc
 
-    # MAC operation statistics
+    # ---- 5f. Skip percentage ----
+    if total_macs > 0:
+        skip_percentage = round(100.0 * skipped_macs / total_macs, 2)
+    else:
+        skip_percentage = 0.0
+
     stats = {
         "total_macs": total_macs,
         "executed_macs": executed_macs,
         "skipped_macs": skipped_macs,
-        "skip_percentage": (
-            100.0 * skipped_macs / total_macs
-            if total_macs else 0.0
-        ),
+        "skip_percentage": skip_percentage,
     }
 
     return Y, stats
 
 
-def print_matrix(matrix, name):
-    """
-    Print a matrix in a readable format.
-    """
+# ---------------------------------------------------------------
+# STEP 6 : Small helper to print a matrix nicely
+# ---------------------------------------------------------------
 
-    print(f"\n{name}:")
+def print_matrix(matrix, name):
+    """Print a matrix row by row, aligned in columns."""
+
+    print("")
+    print(name + " =")
 
     for row in matrix:
-        print(" ".join(f"{value:8d}" for value in row))
+        line = ""
+        for value in row:
+            line = line + " " + str(value).rjust(6)
+        print(line)
 
+
+# ---------------------------------------------------------------
+# STEP 7 : Demo run when executed directly
+#          python3 scripts/matmul_model.py
+# ---------------------------------------------------------------
 
 if __name__ == "__main__":
 
-    # Example 4x4 signed INT8 activation matrix
+    # A 4x4 activation matrix with some zeros
     A = [
-        [1, 0, 3, 4],
-        [5, 6, 0, 8],
-        [0, 10, 11, 0],
-        [13, 0, 15, 16],
+        [ 1,  0,  3,  4],
+        [ 5,  6,  0,  8],
+        [ 0, 10, 11,  0],
+        [13,  0, 15, 16],
     ]
 
-    # Example 4x4 signed INT8 weight matrix
+    # A 4x4 weight matrix with some zeros
     W = [
-        [1, 0, 2, 0],
-        [0, 3, 0, 4],
-        [5, 0, 6, 0],
-        [0, 7, 0, 8],
+        [ 1,  0,  2,  0],
+        [ 0,  3,  0,  4],
+        [ 5,  0,  6,  0],
+        [ 0,  7,  0,  8],
     ]
 
-    print("=" * 60)
-    print("Sparsity-Aware INT8 Accelerator Golden Model")
-    print("=" * 60)
-
-    print_matrix(A, "Activation Matrix A")
-    print_matrix(W, "Weight Matrix W")
+    print_matrix(A, "A (activations)")
+    print_matrix(W, "W (weights)")
 
     results = {}
 
-    for mode in VALID_MODES:
+    for mode in MODES:
 
         Y, stats = matmul(A, W, mode)
-
         results[mode] = Y
 
-        print("\n" + "=" * 60)
-        print(f"Operating Mode: {mode}")
-        print("=" * 60)
+        print("")
+        print("Mode " + mode + " :")
+        print_matrix(Y, "Y = A x W")
 
-        print_matrix(Y, "Output Matrix Y")
+        print("  total MACs    : " + str(stats["total_macs"]))
+        print("  executed MACs : " + str(stats["executed_macs"]))
+        print("  skipped MACs  : " + str(stats["skipped_macs"]))
+        print("  skip percent  : " + str(stats["skip_percentage"]) + "%")
 
-        print("\nMAC Statistics")
-        print(f"Total MACs      : {stats['total_macs']}")
-        print(f"Executed MACs   : {stats['executed_macs']}")
-        print(f"Skipped MACs    : {stats['skipped_macs']}")
-        print(f"Skip Percentage : {stats['skip_percentage']:.2f}%")
-
-    print("\n" + "=" * 60)
+    # Final check : all three answers must be identical
+    print("")
 
     if results["V0"] == results["V1"] == results["V2"]:
-        print("PASS: All modes produce identical mathematical results.")
+        print("PASS : V0, V1 and V2 give the same result")
     else:
-        print("FAIL: Output mismatch between sparsity modes.")
-
-    print("=" * 60)
+        print("FAIL : the modes disagree!")
