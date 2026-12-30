@@ -185,6 +185,45 @@ module pe_sparse_tb;
     assign observed_do_mac[1] = dut_weight.do_mac;
     assign observed_do_mac[2] = dut_runtime.do_mac;
 
+    // SVA checkers are enabled only for Verilator.
+    // Icarus can still run the original testbench without the SVA module.
+    `ifdef USE_SVA
+
+        genvar g_sva;
+
+        generate
+            for (g_sva = 0; g_sva < 3; g_sva = g_sva + 1) begin : g_pe_sva
+
+                // Checker index 0, 1, and 2 matches each PE's COMPILE_MODE.
+                pe_sparse_sva #(
+                    .COMPILE_MODE(g_sva)
+                ) u_pe_sparse_sva (
+                    .clk         (clk),
+                    .rst_n       (rst_n),
+                    .en          (en),
+                    .weight_load (weight_load),
+                    .gate_mode   (gate_mode),
+
+                    .valid_in    (valid_in),
+                    .last_in     (last_in),
+                    .act_in      (act_in),
+                    .weight_in   (weight_in),
+                    .acc_in      (acc_in),
+
+                    .act_out     (act_out[g_sva]),
+                    .weight_out  (weight_out[g_sva]),
+                    .valid_out   (valid_out[g_sva]),
+                    .last_out    (last_out[g_sva]),
+                    .acc_out     (acc_out[g_sva]),
+                    .skip_pulse  (skip_pulse[g_sva]),
+
+                    .do_mac      (observed_do_mac[g_sva]),
+                    .mul_a       (observed_mul_a[g_sva]),
+                    .mul_b       (observed_mul_b[g_sva])
+                );
+            end
+        endgenerate
+    `endif
 
     // ========================================================
     // 6. Clock generation
@@ -235,6 +274,7 @@ module pe_sparse_tb;
     logic signed [7:0]  random_act;
     logic signed [7:0]  random_weight;
     logic signed [31:0] random_acc;
+    logic [31:0] random_bits;
 
     logic [1:0] random_mode;
 
@@ -1373,11 +1413,18 @@ module pe_sparse_tb;
 
         for (i = 0; i < RANDOM_TESTS; i = i + 1) begin
 
-            random_act    = $urandom;
-            random_weight = $urandom;
-            random_acc    = $urandom;
+            // Generate random bits, then explicitly select the required width.
+            random_bits = $urandom;
+            random_act  = random_bits[7:0];
 
-            random_mode = $urandom_range(3, 0);
+            random_bits = $urandom;
+            random_weight = random_bits[7:0];
+
+            random_bits = $urandom;
+            random_acc = random_bits[31:0];
+
+            random_bits = $urandom_range(3, 0);
+            random_mode = random_bits[1:0];
 
             // Approximately 80% enabled cycles.
             random_en = ($urandom_range(99, 0) < 80);
