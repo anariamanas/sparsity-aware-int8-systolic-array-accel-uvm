@@ -90,6 +90,17 @@ def check_matrix(matrix, name):
     If something is wrong, raise an error.
     """
 
+    # Check whether the input is a matrix
+    if not isinstance(matrix, (list, tuple)):
+        raise ValueError(name + " must be a list or tuple of rows")
+
+    # Check whether each row is valid
+    for i, row in enumerate(matrix):
+        if not isinstance(row, (list, tuple)):
+            raise ValueError(
+                name + " row " + str(i) +
+                " must be a list or tuple")
+
     if not matrix:
         raise ValueError(name + " is empty")
 
@@ -107,7 +118,7 @@ def check_matrix(matrix, name):
         for j in range(cols):
             value = matrix[i][j]
 
-            if not isinstance(value, int):
+            if isinstance(value, bool) or not isinstance(value, int):
                 raise ValueError(
                     name + " : value at [" + str(i) + "][" + str(j) +
                     "] is not an integer")
