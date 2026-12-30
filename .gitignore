@@ -83,3 +83,9 @@ Thumbs.db
 *~
 *.vvp
 results/simulation/
+
+build/
+
+results/
+
+*.pyc

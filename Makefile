@@ -1,0 +1,25 @@
+VERILATOR ?= verilator
+N ?= 4
+PE = rtl/processing_element/pe_sparse.v
+RTL = $(PE) rtl/systolic_array/delay_line.v rtl/systolic_array/systolic_array.v
+FLAGS = --binary --timing --assert --trace --timescale 1ns/1ps -DUSE_SVA --output-split 0
+.PHONY: test init python lint pe array demo icarus
+test: python lint pe array
+init:
+	mkdir -p build results/simulation
+python:
+	python3 -m unittest discover -s scripts -v
+lint:
+	$(VERILATOR) --lint-only --language 1364-2001 --top-module systolic_array -GN=$(N) $(RTL)
+pe: init
+	$(VERILATOR) $(FLAGS) --top-module pe_sparse_tb --Mdir build/pe tb/pe_sparse_tb.sv sva/accelerator/pe_sparse_sva.sv $(PE)
+	build/pe/Vpe_sparse_tb
+array demo: init
+	python3 scripts/vectors.py $(N)
+	$(VERILATOR) $(FLAGS) --top-module array_tb -GN=$(N) --Mdir build/grid$(N) tb/array_tb.sv $(RTL)
+	build/grid$(N)/Varray_tb $(if $(filter demo,$@),+demo +wave)
+icarus: init
+	python3 scripts/vectors.py $(N)
+	iverilog -g2001 -s systolic_array -o build/rtl $(RTL)
+	iverilog -g2012 -s array_tb -Parray_tb.N=$(N) -o build/grid tb/array_tb.sv $(RTL)
+	vvp build/grid
