@@ -24,7 +24,7 @@
 //
 // A multiply with a zero operand adds nothing to the answer,
 // so we can SKIP it. Skipping saves switching activity, which
-// saves dynamic power. The final answer never changes.
+// can reduce dynamic power. The final answer never changes.
 //
 // MODES
 // -----
@@ -55,7 +55,7 @@ module pe_sparse #(
 
     //------------- data in -------------
     input  wire               valid_in,    // 1 = act_in is real data
-    input  wire               last_in,     // 1 = last element of a row
+    input  wire               last_in,     // 1 = final activation row of the tile
     input  wire signed [7:0]  act_in,      // activation  (INT8)
     input  wire signed [7:0]  weight_in,   // new weight  (INT8)
     input  wire signed [31:0] acc_in,      // partial sum (INT32)
@@ -138,7 +138,7 @@ module pe_sparse #(
     //=================================================================
     // When a MAC is skipped, force BOTH multiplier inputs to 0.
     // The multiplier then has nothing to switch, so it burns
-    // almost no dynamic power. This is the whole point of the
+    // less power if preserved in synthesis. This is the whole point of the
     // project, so we can measure it later with SAIF power flow.
     //=================================================================
 
