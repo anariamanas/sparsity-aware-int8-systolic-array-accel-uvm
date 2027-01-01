@@ -92,3 +92,7 @@ results/
 
 # Vivado generated metadata
 vivado_featurestore.json
+
+# Vivado implementation generated files
+/clockInfo.txt
+/tight_setup_hold_pins.txt
