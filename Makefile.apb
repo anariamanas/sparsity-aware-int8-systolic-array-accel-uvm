@@ -5,5 +5,5 @@ apb-test: apb4 apb8
 apb4 apb8: apb%:
 	mkdir -p build
 	$(VERILATOR) --lint-only --language 1364-2001 --top-module apb_control -GN=$* $(APB_RTL)
-	$(VERILATOR) --binary --timing --assert --timescale 1ns/1ps --output-split 0 --top-module apb_tb -GN=$* --Mdir build/apb$* tb/apb_tb.sv $(APB_RTL)
+	$(VERILATOR) --binary --timing --assert --timescale 1ns/1ps --output-split 0 --top-module apb_tb -GN=$* --Mdir build/apb$* tb/apb_tb.sv sva/apb/apb_control_sva.sv $(APB_RTL)
 	build/apb$*/Vapb_tb

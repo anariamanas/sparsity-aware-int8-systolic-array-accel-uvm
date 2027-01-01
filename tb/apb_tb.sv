@@ -10,6 +10,7 @@ module apb_tb #(parameter N=4);
     wire [31:0] PRDATA;
     integer transfers=0, errors=0, starts=0;
     apb_control #(.N(N)) dut(.*);
+    apb_control_sva #(.N(N)) checks(.*);
     always #5 PCLK=!PCLK;
     always @(posedge PCLK) if(start) starts=starts+1;
 
