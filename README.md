@@ -37,4 +37,4 @@ Open `build/array.vcd` in GTKWave to inspect the demo. Start with the [interview
 
 The current design uses native ready/valid ports. Verification uses a Python reference model, self-checking SystemVerilog testbenches and SystemVerilog assertions. APB4, AXI4-Stream wrappers and a UVM environment are planned.
 
-Both sizes met the **100 MHz internal timing target** after out-of-context routing on an Artix-7 XC7A100T. The [timing study](docs/reports/timing.md) compares placement strategies and RTL changes. External I/O timing, board operation and power remain open.
+Both sizes met the **100 MHz internal timing target** after out-of-context routing on an Artix-7 XC7A100T. The [timing study](docs/reports/timing.md) compares placement strategies and RTL changes. The [power study](docs/reports/power.md) compares 60 SAIF-based estimates. External I/O timing and board measurements remain open.
