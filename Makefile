@@ -5,6 +5,19 @@ RTL = $(PE) rtl/systolic_array/delay_line.v rtl/systolic_array/systolic_array.v
 FLAGS = --binary --timing --assert --trace --timescale 1ns/1ps -DUSE_SVA --output-split 0
 .PHONY: test init python lint pe array demo icarus
 test: python lint pe array reset-test
+# Keep code coverage separate from functional bins and normal builds.
+RTL_COV_DIR = build/rtl$(N)
+RTL_COV_FLAGS = $(filter-out --trace,$(FLAGS)) --coverage-line --coverage-toggle
+.PHONY: rtl-coverage
+rtl-coverage: init
+	mkdir -p $(RTL_COV_DIR)
+	python3 scripts/vectors.py $(N)
+	$(VERILATOR) $(RTL_COV_FLAGS) --top-module array_tb -GN=$(N) --Mdir $(RTL_COV_DIR)/array tb/array_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv
+	$(RTL_COV_DIR)/array/Varray_tb +verilator+coverage+file+$(RTL_COV_DIR)/array.dat
+	$(VERILATOR) $(RTL_COV_FLAGS) --top-module reset_tb -GN=$(N) --Mdir $(RTL_COV_DIR)/reset tb/reset_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv
+	$(RTL_COV_DIR)/reset/Vreset_tb +verilator+coverage+file+$(RTL_COV_DIR)/reset.dat
+	python3 scripts/rtl_coverage.py $(N)
+
 init:
 	mkdir -p build results/simulation
 python:

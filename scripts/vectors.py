@@ -29,7 +29,11 @@ def emit(f, a, w):
 with open(f'build/vectors{n}.txt','w') as f:
     eye = [[int(i==j) for j in range(n)] for i in range(n)]
     emit(f, [[-128,0,1,127]*(n//4) for _ in range(n)],eye)
-    emit(f, [[-128]*n], [[-128]*n for _ in range(n)])
+    # Exercise the peak and half-peak ReLU bits in every output lane.
+    # A single weight tile keeps the existing tile count and random sequence.
+    peak = [-128] * n
+    half_peak = [-128] * (n // 2) + [0] * (n - n // 2)
+    emit(f, [peak, half_peak], [[-128]*n for _ in range(n)])
     emit(f, [[-128]*n], [[127]*n for _ in range(n)])
     for p in (0,25,50,75,90,100):
         for q in (0,25,50,75,90,100):
