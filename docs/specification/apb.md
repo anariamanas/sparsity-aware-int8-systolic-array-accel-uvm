@@ -54,3 +54,24 @@ Poll done pending for count validity. A framing error can arrive before done.
 Run `make -f Makefile.apb apb-test` from the repository root. The testbench
 drives the wrapper status inputs directly. Integrated stream testing is a
 separate step.
+
+## Standalone functional coverage
+
+Run `make -f Makefile.apb apb-test`. Each configuration requires all 64
+bins to be hit. Reports are written to `results/simulation/apb4.csv` and
+`results/simulation/apb8.csv`. Each hit represents a sampled transfer
+with PSEL, PENABLE and PREADY asserted. One transfer can hit multiple bins.
+
+| Group | Bins | Sampling rule |
+|---|---:|---|
+| Register offset × direction | 16 | All eight aligned offsets, including prohibited accesses |
+| CONFIG byte strobes | 16 | Successful CONFIG writes, including masked writes |
+| CONFIG protection values | 8 | Successful CONFIG writes for each PPROT |
+| Mode × ReLU | 6 | Accepted CONFIG writes with byte zero enabled |
+| Error categories | 6 | Unaligned, unmapped, CTRL read, read-only write, reserved mode, busy |
+| IRQ mask | 4 | Accepted IRQ_ENABLE writes with byte zero enabled |
+| Control and status events | 8 | Start accepted or masked, busy read, nonzero snapshot read, masked or enabled pending IRQ, both pending, done concurrent with clear |
+
+The coverage monitor observes the peripheral pins. The scoreboard and assertions
+check responses and state changes. The mode bins count configuration writes,
+so they do not establish that the array executed every configuration.

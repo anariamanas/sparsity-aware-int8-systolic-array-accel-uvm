@@ -11,6 +11,7 @@ module apb_tb #(parameter N=4);
     integer transfers=0, errors=0, starts=0;
     apb_control #(.N(N)) dut(.*);
     apb_control_sva #(.N(N)) checks(.*);
+    apb_coverage #(.N(N)) cov(.*);
     always #5 PCLK=!PCLK;
     always @(posedge PCLK) if(start) starts=starts+1;
 
@@ -55,6 +56,14 @@ module apb_tb #(parameter N=4);
         txn(1,24,1,15,1,0,0); txn(1,28,1,15,1,0,0);
         txn(1,5,1,15,1,0,0); txn(0,8'h20,0,0,1,0,0);
         txn(1,8'hfc,1,15,1,0,0);
+        // Exercise every legal mode with and without ReLU, plus all IRQ masks.
+        for(i=0;i<7;i=i+1) if(i!=3) begin
+            wr32(4,i); rd(4,i);
+        end
+        for(i=0;i<4;i=i+1) begin
+            wr32(16,i); rd(16,i);
+        end
+        wr32(16,0);
         for(i=0;i<16;i=i+1) begin
             PPROT=i[2:0];
             wr32(4,1);
@@ -100,6 +109,7 @@ module apb_tb #(parameter N=4);
         if(irq || start || mode!=0 || relu_en) $fatal(1,"reset");
         @(negedge PCLK);
         PRESETn=1; rd(12,0); rd(16,0); rd(20,0);
+        cov.report();
         $display("PASS APB N=%0d transfers=%0d expected_errors=%0d starts=%0d",N,transfers,errors,starts);
         $finish;
     end
