@@ -8,5 +8,5 @@ axis4 axis8: axis%:
 	mkdir -p build
 	python3 scripts/vectors.py $*
 	$(VERILATOR) --lint-only --language 1364-2001 --top-module array_axis -GN=$* $(RTL)
-	$(VERILATOR) --binary --timing --timescale 1ns/1ps --top-module axis_tb -GN=$* --Mdir build/axis$* tb/axis_tb.sv $(RTL)
+	$(VERILATOR) --binary --assert --timing --timescale 1ns/1ps --top-module axis_tb -GN=$* --Mdir build/axis$* tb/axis_tb.sv sva/axis/array_axis_sva.sv $(RTL)
 	build/axis$*/Vaxis_tb

@@ -11,6 +11,7 @@ module axis_tb #(parameter N=4);
     wire m_axis_y_tvalid, m_axis_y_tlast;
     bit m_axis_y_tready;
     array_axis #(.N(N)) dut(.*);
+    array_axis_sva #(.N(N)) checks(.*);
     always #5 clk = !clk;
     integer fd, rc, rows, skips[0:3], i, j, jobs, stalls;
     logic [8*N-1:0] w[0:N-1], a[0:31];
@@ -22,11 +23,13 @@ module axis_tb #(parameter N=4);
         bit held, blocked, last_waited;
         begin
             start=1; mode=sel[1:0]; relu_en=rectify;
+            // Offer beat zero before ready and keep it stable through acceptance.
+            s_axis_w_tvalid=1; s_axis_w_tdata=w[0]; s_axis_w_tlast=(fault==1);
             @(negedge clk);
             start=0; mode=0; relu_en=!rectify;
             if(!busy || done || weight_error) $fatal(1,"launch");
             for(k=0;k<N;k=k+1) begin
-                if(k%2==0) @(negedge clk);
+                if(k!=0 && k%2==0) @(negedge clk);
                 if(!s_axis_w_tready || s_axis_a_tready) $fatal(1,"load");
                 s_axis_w_tvalid=1; s_axis_w_tdata=w[k];
                 s_axis_w_tlast=(k==N-1 && fault!=2) || (fault==1 && k==0);
