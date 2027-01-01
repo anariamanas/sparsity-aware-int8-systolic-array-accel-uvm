@@ -1,0 +1,14 @@
+VERILATOR ?= verilator
+RTL = rtl/processing_element/pe_sparse.v rtl/systolic_array/delay_line.v \
+      rtl/systolic_array/systolic_array.v rtl/axis/array_axis.v \
+      rtl/apb/apb_control.v rtl/top/accelerator_top.v
+SVA = sva/apb/apb_control_sva.sv sva/axis/array_axis_sva.sv
+
+.PHONY: top-test top4 top8
+top-test: top4 top8
+top4 top8: top%:
+	mkdir -p build
+	python3 scripts/vectors.py $*
+	$(VERILATOR) --lint-only --language 1364-2001 --top-module accelerator_top -GN=$* $(RTL)
+	$(VERILATOR) --binary --timing --assert --timescale 1ns/1ps --output-split 0 --top-module top_tb -GN=$* --Mdir build/top$* tb/top_tb.sv $(SVA) $(RTL)
+	build/top$*/Vtop_tb
