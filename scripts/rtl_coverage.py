@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 
-def read_points(path):
+def read_points(path, *, keep_instance=False):
     counts = Counter()
     with path.open(encoding="utf-8") as stream:
         if stream.readline().strip() != "# SystemC::Coverage-3":
@@ -23,6 +23,8 @@ def read_points(path):
             # Parameter variants remain distinct. A hit means at least one event.
             key = (kind[2:], str(source), int(tags["l"]), int(tags["n"]),
                    module, tags.get("o", ""), tags.get("S", ""))
+            if keep_instance:
+                key += (tags["h"],)
             counts[key] += int(hits)
     if {key[0] for key in counts} != {"line", "branch", "toggle"}:
         raise ValueError(f"Missing RTL coverage categories in {path}")

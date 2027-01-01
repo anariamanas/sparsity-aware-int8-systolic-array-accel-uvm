@@ -18,6 +18,12 @@ rtl-coverage: init
 	$(RTL_COV_DIR)/reset/Vreset_tb +verilator+coverage+file+$(RTL_COV_DIR)/reset.dat
 	python3 scripts/rtl_coverage.py $(N)
 
+.PHONY: pe-coverage
+pe-coverage: init
+	$(VERILATOR) $(RTL_COV_FLAGS) --top-module pe_sparse_tb --Mdir build/pe_cov tb/pe_sparse_tb.sv sva/accelerator/pe_sparse_sva.sv $(PE)
+	build/pe_cov/Vpe_sparse_tb +verilator+coverage+file+build/pe_cov/pe.dat
+	python3 scripts/pe_coverage.py
+
 init:
 	mkdir -p build results/simulation
 python:
