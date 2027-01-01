@@ -89,3 +89,6 @@ build/
 results/
 
 *.pyc
+
+# Vivado generated metadata
+vivado_featurestore.json
