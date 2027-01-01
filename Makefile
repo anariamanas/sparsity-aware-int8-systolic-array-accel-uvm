@@ -24,6 +24,16 @@ icarus: init
 	iverilog -g2012 -s array_tb -Parray_tb.N=$(N) -o build/grid tb/array_tb.sv $(RTL)
 	vvp build/grid
 
+# Separate builds keep tracing out of normal regression and demo targets.
+.PHONY: coverage
+coverage: init
+	python3 scripts/vectors.py $(N)
+	$(VERILATOR) $(FLAGS) --top-module array_tb -GN=$(N) --Mdir build/cov_array$(N) tb/array_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv tb/coverage/array_trace.sv
+	build/cov_array$(N)/Varray_tb +events=build/array$(N).events
+	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/cov_reset$(N) tb/reset_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv tb/coverage/array_trace.sv
+	build/cov_reset$(N)/Vreset_tb +events=build/reset$(N).events
+	python3 scripts/array_coverage.py $(N)
+
 .PHONY: reset-test
 reset-test: init
 	$(VERILATOR) $(FLAGS) --top-module reset_tb -GN=$(N) --Mdir build/reset$(N) tb/reset_tb.sv $(RTL) sva/accelerator/systolic_array_sva.sv
