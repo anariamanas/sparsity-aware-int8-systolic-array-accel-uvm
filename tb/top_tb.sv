@@ -22,6 +22,8 @@ module top_tb #(parameter N=4);
     wire [31:0] skip_count=dut.skip_count;
     apb_control_sva #(.N(N)) apb_checks(.*);
     array_axis_sva #(.N(N)) stream_checks(.clk(PCLK),.rst_n(PRESETn),.*);
+    accelerator_top_sva #(.N(N)) top_checks(.*);
+    top_coverage #(.N(N)) cov(.*);
     integer fd, rc, rows, skips[0:2], i, j, jobs, stalls, transfers;
     logic [8*N-1:0] w[0:N-1], a[0:31];
     logic [32*N-1:0] raw[0:31], rect[0:31];
@@ -146,6 +148,7 @@ module top_tb #(parameter N=4);
             rc=$fscanf(fd,"%d %d %d %d",rows,skips[0],skips[1],skips[2]);
         end
         if(jobs!=1334 || stalls==0) $fatal(1,"coverage");
+        cov.report();
         $display("PASS TOP N=%0d jobs=%0d stalls=%0d reset=1 apb=%0d",N,jobs,stalls,transfers);
         $finish;
     end

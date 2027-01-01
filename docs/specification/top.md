@@ -34,3 +34,30 @@ both interface assertion modules. Internal connections are observed only.
 
 The core's earlier routed timing and power reports cover a smaller design.
 The integrated top requires its own timing constraints and implementation.
+
+## Integration assertions and coverage
+
+The top checker observes external pins. It reconstructs the active job from
+accepted APB starts and final result transfers, predicts pending flags and
+IRQ timing, and checks APB status and skip snapshots. It checks the load
+and run handoff and the sign of each output lane when ReLU is selected.
+
+To predict skips, the checker counts zeros in each accepted weight row,
+reversing the preload order. Each accepted activation row contributes zero
+skips in dense mode. In V1 it contributes the number of zero weights. In
+V2 a zero activation contributes N skips for its row, replacing that row's
+weight-zero count to avoid counting an operand pair twice.
+
+The same regression writes results/simulation/top4.csv and
+results/simulation/top8.csv. Its 32 required bins consist of
+
+- 24 combinations of three APB modes, ReLU off/on, single/multiple rows
+  and absence/presence of output stalls. Only well-framed jobs that transfer
+  their final result enter these bins.
+- Eight events spanning APB and stream behavior, including a status read and
+  rejected start during a final stall, rejected configuration during load,
+  weight-error and completion interrupt reads, a nonzero skip snapshot,
+  error acknowledgment before input and reset during a stall.
+
+The test fails on an empty bin or a total other than 1,332 regular jobs
+per size. The bins describe this regression's scenarios only.
