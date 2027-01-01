@@ -32,3 +32,22 @@ space becomes available. busy stays high through the final output transfer.
 done pulses for the following cycle, when skip_count is final.
 
 Run `make -f Makefile.axis axis-test` from the repository root.
+
+## Functional coverage
+
+The assertion-enabled regression writes results/simulation/axis4.csv and
+results/simulation/axis8.csv. Each size has 48 required bins.
+
+- 32 job bins cross four requested mode encodings, two ReLU settings,
+  single versus multiple activation rows and presence of output stalls.
+  Mode 3 exercises the dense fallback. A stall requires valid high and ready
+  low on a sampled edge. Only completed jobs with correct framing count.
+- 16 event bins cover stream waits, gaps, transfers, resumption, weight
+  framing errors, reset during a stall and a busy start during a stall.
+  Event counts include malformed and aborted traffic. Repeated waits
+  contribute one hit per cycle.
+
+Each size runs 111 matrix pairs × 4 modes × 2 output settings × 2 traffic
+patterns, plus two completed framing error tests and one reset abort.
+The test fails if a bin is empty or the well-framed total differs from 1,776.
+These bins cover the project scenarios only.

@@ -12,13 +12,14 @@ module axis_tb #(parameter N=4);
     bit m_axis_y_tready;
     array_axis #(.N(N)) dut(.*);
     array_axis_sva #(.N(N)) checks(.*);
+    axis_coverage #(.N(N)) cov(.*);
     always #5 clk = !clk;
     integer fd, rc, rows, skips[0:3], i, j, jobs, stalls;
     logic [8*N-1:0] w[0:N-1], a[0:31];
     logic [32*N-1:0] raw[0:31], rect[0:31];
 
     task automatic run_job(input integer sel, input bit rectify,
-                           input integer fault, input bit abort_job);
+                           input integer fault, input bit abort_job, input bit stress);
         integer k, sent, got, tick;
         bit held, blocked, last_waited;
         begin
@@ -29,7 +30,7 @@ module axis_tb #(parameter N=4);
             start=0; mode=0; relu_en=!rectify;
             if(!busy || done || weight_error) $fatal(1,"launch");
             for(k=0;k<N;k=k+1) begin
-                if(k!=0 && k%2==0) @(negedge clk);
+                if(stress && k!=0 && k%2==0) @(negedge clk);
                 if(!s_axis_w_tready || s_axis_a_tready) $fatal(1,"load");
                 s_axis_w_tvalid=1; s_axis_w_tdata=w[k];
                 s_axis_w_tlast=(k==N-1 && fault!=2) || (fault==1 && k==0);
@@ -40,12 +41,12 @@ module axis_tb #(parameter N=4);
             sent=0; got=0; tick=0; held=0; blocked=0; last_waited=0;
             while(got<rows) begin
                 if(!held) begin
-                    s_axis_a_tvalid=sent<rows && tick%7!=3;
+                    s_axis_a_tvalid=sent<rows && (!stress || tick%7!=3);
                     s_axis_a_tlast=s_axis_a_tvalid && sent==rows-1;
                     if(sent<rows) s_axis_a_tdata=a[sent];
                 end
-                m_axis_y_tready=(tick%9>=5);
-                if(m_axis_y_tvalid && m_axis_y_tlast && !last_waited) begin
+                m_axis_y_tready=!stress || (tick%9>=5);
+                if(stress && m_axis_y_tvalid && m_axis_y_tlast && !last_waited) begin
                     m_axis_y_tready=0; last_waited=1;
                     start=1; // Busy starts must be ignored even after core drain.
                 end else start=0;
@@ -96,17 +97,20 @@ module axis_tb #(parameter N=4);
             for(i=0;i<rows;i=i+1)
                 if($fscanf(fd,"%h %h %h",a[i],raw[i],rect[i])!=3) $fatal(1,"row");
             if(jobs==0) begin
-                run_job(2,1,1,1);
-                run_job(1,0,1,0);
-                run_job(2,1,2,0);
+                run_job(2,1,1,1,1);
+                run_job(1,0,1,0,1);
+                run_job(2,1,2,0,1);
             end
             for(j=0;j<4;j=j+1) begin
-                run_job(j,0,0,0);
-                run_job(j,1,0,0);
+                run_job(j,0,0,0,1);
+                run_job(j,1,0,0,1);
+                run_job(j,0,0,0,0);
+                run_job(j,1,0,0,0);
             end
             rc=$fscanf(fd,"%d %d %d %d",rows,skips[0],skips[1],skips[2]);
         end
-        if(jobs!=890 || stalls==0) $fatal(1,"coverage");
+        if(jobs!=1778 || stalls==0) $fatal(1,"coverage");
+        cov.report();
         $display("PASS AXIS N=%0d jobs=%0d stalls=%0d reset=1",N,jobs,stalls);
         $finish;
     end
