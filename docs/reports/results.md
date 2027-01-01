@@ -69,6 +69,8 @@ Functional reports are in `results/simulation/coverage4.csv` and `coverage8.csv`
 
 An earlier 4×4 waveform demo ran eight tiles, transferred 32 rows and recorded 32 blocked cycles. An isolated counter mutation triggered the stall check. The demo is a subset of the regression.
 
-## Limits and next measurement
+## Optimized array follow-up
 
-Hitting all planned functional bins does not prove correctness for every input sequence. The next hardware step is to select a target FPGA part. The current Vivado script uses the default N=4 and creates a 10 ns clock after synthesis for timing reporting. The 100 MHz target is a constraint. No routed clock frequency, board-level performance or power savings have been established.
+The coverage tables above describe the pre-optimization baseline. With the lane-0 valid signal and local operand selection enabled, both sizes passed 888 tile runs, all three reset scenarios and 114/114 functional bins in Verilator. Recorded array and reset events matched the previous lane-0 implementation byte for byte. This comparison covers the exercised transactions. The standalone PE defaults to the original operand isolation policy.
+
+See the [post-route timing study](timing.md) for implementation results. Re-run RTL coverage on the optimized sources before quoting code coverage for this revision.

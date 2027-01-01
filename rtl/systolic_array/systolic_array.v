@@ -69,7 +69,7 @@ module systolic_array #(parameter N=4)(
             delay_line #(10,r) skew(clk,rst_n,advance,
                 {present,present && a_last,activations[8*r+:8]},east[r][0]);
             for(c=0;c<N;c=c+1) begin: col
-                pe_sparse pe(
+                pe_sparse #(.LOCAL_OPERANDS(1'b1)) pe(
                     .clk(clk), .rst_n(rst_n), .en(advance),
                     .weight_load(load), .gate_mode(selected),
                     .weight_in(weight[r][c]), .weight_out(weight[r+1][c]),
@@ -91,7 +91,11 @@ module systolic_array #(parameter N=4)(
             assign relu[32*c+:32] = result[32*c+31] ? 32'd0 : result[32*c+:32];
         end
     endgenerate
-    assign y_valid = &aligned_valid;
+    // Each column c crosses c+1 PEs and N-1-c deskew stages on the
+    // bottom row. All lanes therefore carry the same valid bit after
+    // N advances. The array SVA checks this invariant, including stalls.
+    // Use one registered copy to shorten the feedback path to advance.
+    assign y_valid = aligned_valid[0];
     assign y_last = &aligned_last;
 
     // Consume previous registered events once on the next advancing edge,

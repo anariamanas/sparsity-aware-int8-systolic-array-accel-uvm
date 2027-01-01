@@ -45,7 +45,9 @@
 
 module pe_sparse #(
     // Hardware flavor, fixed at synthesis time
-    parameter COMPILE_MODE = 2
+    parameter COMPILE_MODE = 2,
+    // Default keeps the standalone PE's idle operand isolation.
+    parameter LOCAL_OPERANDS = 1'b0
 ) (
     //------------- clock and control -------------
     input  wire               clk,         // system clock
@@ -146,8 +148,12 @@ module pe_sparse #(
     wire signed [7:0] mul_a;   // multiplier input : activation
     wire signed [7:0] mul_b;   // multiplier input : weight
 
-    assign mul_a = do_mac ? act_in : 8'sd0;
-    assign mul_b = do_mac ? w_reg  : 8'sd0;
+    // Local isolation depends only on valid, mode and operand values.
+    // The multiplier may stay active on a stall or load, but register
+    // priority still prevents a MAC update or a new skip event then.
+    wire use_operands = LOCAL_OPERANDS ? mac_requested : do_mac;
+    assign mul_a = use_operands ? act_in : 8'sd0;
+    assign mul_b = use_operands ? w_reg  : 8'sd0;
 
     //=================================================================
     // STEP 5 : Multiply and accumulate arithmetic
@@ -165,7 +171,7 @@ module pe_sparse #(
     assign product_ext = {{16{product[15]}}, product};
     assign acc_next    = acc_in + product_ext;
 
-    // Note : when do_mac = 0, mul_a and mul_b are both 0,
+    // Note : when use_operands = 0, mul_a and mul_b are both 0,
     // so acc_next = acc_in + 0 = acc_in.
     // A skipped MAC therefore forwards the partial sum unchanged.
 
