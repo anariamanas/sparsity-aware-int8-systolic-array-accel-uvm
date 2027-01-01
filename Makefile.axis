@@ -1,0 +1,12 @@
+VERILATOR ?= verilator
+RTL = rtl/processing_element/pe_sparse.v rtl/systolic_array/delay_line.v \
+      rtl/systolic_array/systolic_array.v rtl/axis/array_axis.v
+
+.PHONY: axis-test axis4 axis8
+axis-test: axis4 axis8
+axis4 axis8: axis%:
+	mkdir -p build
+	python3 scripts/vectors.py $*
+	$(VERILATOR) --lint-only --language 1364-2001 --top-module array_axis -GN=$* $(RTL)
+	$(VERILATOR) --binary --timing --timescale 1ns/1ps --top-module axis_tb -GN=$* --Mdir build/axis$* tb/axis_tb.sv $(RTL)
+	build/axis$*/Vaxis_tb
