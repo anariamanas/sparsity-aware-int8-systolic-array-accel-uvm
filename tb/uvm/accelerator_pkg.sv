@@ -19,4 +19,8 @@ package accelerator_pkg;
     `include "axis_agent.svh"
     `include "axis_packet_seq.svh"
     `include "axis_agent_test.svh"
+    `include "matrix_reference.svh"
+    `include "accelerator_scoreboard.svh"
+    `include "accelerator_env.svh"
+    `include "scoreboard_test.svh"
 endpackage

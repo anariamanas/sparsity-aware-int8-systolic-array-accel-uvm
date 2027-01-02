@@ -35,6 +35,7 @@ module uvm_top_tb;
         uvm_config_db#(output_vif_t)::set(null,"uvm_test_top","results",results);
         if ($test$plusargs("APB_AGENT_TEST")) run_test("apb_agent_test");
         else if ($test$plusargs("AXIS_AGENT_TEST")) run_test("axis_agent_test");
+        else if ($test$plusargs("SCOREBOARD_TEST")) run_test("scoreboard_test");
         else run_test("interface_test");
     end
 endmodule
