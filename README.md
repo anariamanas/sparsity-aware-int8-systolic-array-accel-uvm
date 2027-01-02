@@ -1,8 +1,8 @@
 # Sparsity-aware INT8 systolic array
 
-This Verilog accelerator computes **Y = A × W** using signed INT8 inputs and signed INT32 partial sums. The same RTL has been simulated as a 4×4 array with 16 processing elements (PEs) and an 8×8 array with 64 PEs. It returns both the completed dot products and their ReLU values.
+This Verilog accelerator computes **Y = A × W** using signed INT8 inputs and signed INT32 partial sums. The same RTL has been simulated as a 4×4 array with 16 processing elements (PEs) and an 8×8 array with 64 PEs. The array computes raw and ReLU results. The integrated accelerator streams the result selected by the APB4 configuration.
 
-## How a tile moves through the array
+## How a tile moves through the array core
 
 1. **IDLE** — A start pulse latches the mode for the tile.
 2. **LOAD** — Send N rows of weights, bottom row first. Each PE holds one weight during computation.
@@ -18,7 +18,7 @@ A transfer occurs on a rising edge when both valid and ready are high. A blocked
 | V2 (`10`) | Stored weight or activation is zero |
 | Reserved (`11`) | Array controller selects V0 |
 
-On a skip, the PE drives both multiplier operands to zero and forwards the incoming partial sum. This preserves the numeric result and pipeline schedule. The skip counter measures avoided multiplications. Quantifying the power impact requires a separate power study.
+On a skip, the PE drives both multiplier operands to zero and forwards the incoming partial sum. This preserves the numeric result and pipeline schedule. The skip counter measures avoided multiplications. The [power study](docs/reports/power.md) compares the estimated dynamic power of the three modes.
 
 ## Run the simulation
 
@@ -33,8 +33,26 @@ make demo N=4
 
 Open `build/array.vcd` in GTKWave to inspect the demo. Start with the [interview walkthrough](docs/interview.md), then see the [array design](docs/architecture/design.md) and [verification results and coverage commands](docs/reports/results.md).
 
+## Full simulation regression
+
+With the tools above and Vivado XSim on PATH, run from the repository root
+
+```bash
+make regression
+```
+
+This runs the Python, PE, array, reset, APB4, AXI4-Stream and integrated tests,
+collects PE and array code coverage, and runs the UVM suite with seeds 42 and
+2027. It checks the five functional coverage plans separately for each size.
+Code coverage is reported without a percentage threshold.
+
+Each invocation builds from a fresh copy of the working tree's simulation
+sources. The printed directory under `results/regression/` contains the Git
+revision and status, stage logs, coverage reports and `summary.txt`. Temporary
+builds are removed on exit. FPGA implementation and power analysis run separately.
+
 ## Project status
 
-The current design uses native ready/valid ports. Verification uses a Python reference model, self-checking SystemVerilog testbenches and SystemVerilog assertions. APB4, AXI4-Stream wrappers and a UVM environment are planned.
+The [integrated accelerator](docs/specification/top.md) connects [APB4 registers](docs/specification/apb.md) to [AXI4-Stream](docs/specification/axis.md) weight, activation and result interfaces. The APB4 interface rejects reserved mode 3. Verification includes a Python reference model, self-checking SystemVerilog testbenches, assertions and a UVM 1.2 environment with register prediction, an independent scoreboard and [functional coverage](docs/reports/uvm_coverage.md).
 
-Both sizes met the **100 MHz internal timing target** after out-of-context routing on an Artix-7 XC7A100T. The [timing study](docs/reports/timing.md) compares placement strategies and RTL changes. The [power study](docs/reports/power.md) compares 60 SAIF-based estimates. External I/O timing and board measurements remain open.
+Both integrated sizes met the **100 MHz internal timing target** after out-of-context routing on an Artix-7 XC7A100T. The [timing study](docs/reports/timing.md) and 60 SAIF-based power estimates cover the array core. External I/O timing and board measurements remain open.

@@ -5,6 +5,11 @@ RTL = $(PE) rtl/systolic_array/delay_line.v rtl/systolic_array/systolic_array.v
 FLAGS = --binary --timing --assert --trace --timescale 1ns/1ps -DUSE_SVA --output-split 0
 .PHONY: test init python lint pe array demo icarus
 test: python lint pe array reset-test
+
+.PHONY: regression
+regression:
+	python3 scripts/regression.py
+
 # Keep code coverage separate from functional bins and normal builds.
 RTL_COV_DIR = build/rtl$(N)
 RTL_COV_FLAGS = $(filter-out --trace,$(FLAGS)) --coverage-line --coverage-toggle
