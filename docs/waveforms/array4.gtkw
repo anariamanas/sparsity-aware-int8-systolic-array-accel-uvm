@@ -1,0 +1,55 @@
+[*] GTKWave 4x4 array4
+[timestart] 0
+*-8.000000 -1
+[treeopen] array_tb.
+[sst_width] 220
+[signals_width] 230
+[sst_expanded] 0
+@200
+-Control
+@28
+array_tb.clk
+@28
+array_tb.rst_n
+@28
+array_tb.start
+@22
+array_tb.mode[1:0]
+@28
+array_tb.busy
+@28
+array_tb.done
+@24
+array_tb.tiles[31:0]
+@200
+-Weight load
+@28
+array_tb.w_valid
+@28
+array_tb.w_ready
+@22
+array_tb.weights[31:0]
+@200
+-Activation rows
+@28
+array_tb.a_valid
+@28
+array_tb.a_ready
+@28
+array_tb.a_last
+@22
+array_tb.activations[31:0]
+@200
+-Output and ReLU
+@28
+array_tb.y_valid
+@28
+array_tb.y_ready
+@28
+array_tb.y_last
+@22
+array_tb.result[127:0]
+@22
+array_tb.relu[127:0]
+@24
+array_tb.skip_count[31:0]

@@ -12,3 +12,11 @@ top4 top8: top%:
 	$(VERILATOR) --lint-only --language 1364-2001 --top-module accelerator_top -GN=$* $(RTL)
 	$(VERILATOR) --binary --timing --assert --timescale 1ns/1ps --output-split 0 --top-module top_tb -GN=$* --Mdir build/top$* tb/top_tb.sv tb/coverage/top_coverage.sv $(SVA) $(RTL)
 	build/top$*/Vtop_tb
+
+# A small traced build, independent of the full top4/top8 regression.
+.PHONY: top-demo
+top-demo:
+	mkdir -p build
+	python3 scripts/vectors.py 4
+	$(VERILATOR) --binary --timing --assert --trace --timescale 1ns/1ps --output-split 0 -DTOP_WAVE_DEMO --top-module top_tb -GN=4 --Mdir build/top_demo tb/top_tb.sv tb/coverage/top_coverage.sv $(SVA) $(RTL)
+	build/top_demo/Vtop_tb

@@ -1,0 +1,43 @@
+[*] GTKWave 4x4 mac4
+[timestart] 0
+*-8.000000 -1
+[treeopen] top_tb.
+[sst_width] 220
+[signals_width] 230
+[sst_expanded] 0
+@200
+-Job
+@28
+top_tb.PCLK
+@28
+top_tb.start
+@22
+top_tb.mode[1:0]
+@24
+top_tb.jobs[31:0]
+@200
+-PE row 1 column 0
+@28
+top_tb.pe_advance
+@28
+top_tb.pe_valid
+@420
+top_tb.pe_act[7:0]
+@420
+top_tb.pe_weight[7:0]
+@420
+top_tb.pe_product[15:0]
+@420
+top_tb.pe_sum_in[31:0]
+@200
+-Registered outputs
+@420
+top_tb.pe_sum_out[31:0]
+@28
+top_tb.pe_skip
+@200
+-Array
+@24
+top_tb.skip_count[31:0]
+@28
+top_tb.done

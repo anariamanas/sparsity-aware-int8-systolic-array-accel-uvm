@@ -1,0 +1,61 @@
+[*] GTKWave 4x4 control4
+[timestart] 0
+*-8.000000 -1
+[treeopen] top_tb.
+[sst_width] 220
+[signals_width] 230
+[sst_expanded] 0
+@200
+-Clock and reset
+@28
+top_tb.PCLK
+@28
+top_tb.PRESETn
+@200
+-APB4
+@28
+top_tb.PSEL
+@28
+top_tb.PENABLE
+@28
+top_tb.PREADY
+@28
+top_tb.PWRITE
+@22
+top_tb.PADDR[7:0]
+@22
+top_tb.PWDATA[31:0]
+@22
+top_tb.PSTRB[3:0]
+@22
+top_tb.PRDATA[31:0]
+@28
+top_tb.PSLVERR
+@200
+-Job state
+@28
+top_tb.start
+@22
+top_tb.mode[1:0]
+@28
+top_tb.relu_en
+@28
+top_tb.busy
+@28
+top_tb.weight_error
+@24
+top_tb.skip_count[31:0]
+@200
+-Completion
+@28
+top_tb.m_axis_y_tvalid
+@28
+top_tb.m_axis_y_tready
+@28
+top_tb.m_axis_y_tlast
+@28
+top_tb.done
+@28
+top_tb.irq
+@24
+top_tb.jobs[31:0]

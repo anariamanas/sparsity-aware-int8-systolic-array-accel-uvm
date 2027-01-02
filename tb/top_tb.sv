@@ -121,7 +121,22 @@ module top_tb #(parameter N=4);
             jobs=jobs+1;
         end
     endtask
+`ifdef TOP_WAVE_DEMO
+    // Observe a single PE in the second row, without driving any DUT signals.
+    wire pe_advance=dut.datapath.core.advance;
+    wire pe_valid=dut.datapath.core.row[1].col[0].pe.valid_in;
+    wire signed [7:0] pe_act=dut.datapath.core.row[1].col[0].pe.act_in;
+    wire signed [7:0] pe_weight=dut.datapath.core.row[1].col[0].pe.weight_out;
+    wire signed [15:0] pe_product=dut.datapath.core.row[1].col[0].pe.product;
+    wire signed [31:0] pe_sum_in=dut.datapath.core.row[1].col[0].pe.acc_in;
+    wire signed [31:0] pe_sum_out=dut.datapath.core.row[1].col[0].pe.acc_out;
+    wire pe_skip=dut.datapath.core.row[1].col[0].pe.skip_pulse;
+`endif
     initial begin
+`ifdef TOP_WAVE_DEMO
+        $dumpfile("build/top4.vcd");
+        $dumpvars(0,top_tb);
+`endif
         jobs=0; stalls=0; transfers=0;
         repeat(3) @(negedge PCLK);
         PRESETn=1; apb(0,24,N,0); apb(0,28,32'h00010000,0);
@@ -134,6 +149,18 @@ module top_tb #(parameter N=4);
                 if($fscanf(fd,"%h",w[i])!=1) $fatal(1,"weight");
             for(i=0;i<rows;i=i+1)
                 if($fscanf(fd,"%h %h %h",a[i],raw[i],rect[i])!=3) $fatal(1,"row");
+`ifdef TOP_WAVE_DEMO
+            if(jobs==0) begin
+                // Compare identical traffic before changing the operands.
+                run_job(0,0,0,0,0);
+                run_job(1,0,0,0,0);
+                run_job(2,1,0,0,1);
+            end else begin
+                // Signed products and nonzero incoming partial sums.
+                run_job(2,0,0,0,0);
+                break;
+            end
+`else
             if(jobs==0) begin
                 run_job(2,1,1,1,1);
                 run_job(1,0,1,0,1);
@@ -145,11 +172,18 @@ module top_tb #(parameter N=4);
                 run_job(j,0,0,0,0);
                 run_job(j,1,0,0,0);
             end
+`endif
             rc=$fscanf(fd,"%d %d %d %d",rows,skips[0],skips[1],skips[2]);
         end
+        $fclose(fd);
+`ifdef TOP_WAVE_DEMO
+        if(jobs!=4 || stalls==0) $fatal(1,"incomplete top demo");
+        $display("PASS TOP DEMO N=%0d jobs=%0d stalls=%0d apb=%0d",N,jobs,stalls,transfers);
+`else
         if(jobs!=1334 || stalls==0) $fatal(1,"coverage");
         cov.report();
         $display("PASS TOP N=%0d jobs=%0d stalls=%0d reset=1 apb=%0d",N,jobs,stalls,transfers);
+`endif
         $finish;
     end
 endmodule
