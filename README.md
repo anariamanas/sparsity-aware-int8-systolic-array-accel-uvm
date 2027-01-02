@@ -35,6 +35,19 @@ make test N=8
 make -f Makefile.top top-test
 ```
 
+## Repository guide
+
+| Directory | Where to start |
+|---|---|
+| [rtl/](rtl/) | Follow [accelerator_top](rtl/top/accelerator_top.v) into the APB4 controller and streaming datapath. The [processing element](rtl/processing_element/pe_sparse.v) implements the MAC and zero gating. |
+| [scripts/](scripts/) | Start with the [Python reference model](scripts/matmul_model.py), then see [vector generation](scripts/vectors.py) and the [regression runner](scripts/regression.py). |
+| [tb/](tb/) | Use [top_tb.sv](tb/top_tb.sv) for directed integration tests and [uvm_top.sv](tb/uvm/uvm_top.sv) for UVM. |
+| [sva/](sva/) | Find assertions for the core, APB4, AXI4-Stream and integrated top. |
+| [syn/vivado/](syn/vivado/) | Find clock constraints and scripts for synthesis, implementation and power estimation. |
+| [docs/](docs/) | Browse [interface specifications](docs/specification/), [reports](docs/reports/) and the [waveform walkthrough](docs/waveforms/README.md). |
+
+Simulation and implementation commands create local outputs under `build/` and `results/` as needed. Published results live in [docs/reports/](docs/reports/).
+
 ## Architecture
 
 ```mermaid
