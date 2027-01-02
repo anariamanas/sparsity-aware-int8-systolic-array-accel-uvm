@@ -13,4 +13,10 @@ package accelerator_pkg;
     `include "apb_agent.svh"
     `include "apb_register_seq.svh"
     `include "apb_agent_test.svh"
+    `include "axis_item.svh"
+    `include "axis_driver.svh"
+    `include "axis_monitor.svh"
+    `include "axis_agent.svh"
+    `include "axis_packet_seq.svh"
+    `include "axis_agent_test.svh"
 endpackage
