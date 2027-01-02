@@ -23,4 +23,7 @@ package accelerator_pkg;
     `include "accelerator_scoreboard.svh"
     `include "accelerator_env.svh"
     `include "scoreboard_test.svh"
+    `include "accelerator_regs.svh"
+    `include "apb_reg_adapter.svh"
+    `include "ral_test.svh"
 endpackage
