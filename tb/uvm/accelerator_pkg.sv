@@ -21,6 +21,7 @@ package accelerator_pkg;
     `include "axis_agent_test.svh"
     `include "matrix_reference.svh"
     `include "accelerator_scoreboard.svh"
+    `include "uvm_job_coverage.svh"
     `include "accelerator_env.svh"
     `include "scoreboard_test.svh"
     `include "accelerator_regs.svh"
@@ -28,4 +29,5 @@ package accelerator_pkg;
     `include "ral_test.svh"
     `include "random_stimulus.svh"
     `include "random_matrix_test.svh"
+    `include "coverage_test.svh"
 endpackage

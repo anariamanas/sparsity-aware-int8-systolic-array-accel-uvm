@@ -9,7 +9,7 @@ module uvm_top_tb;
         rst_n=1;
     end
     initial begin
-        if ($test$plusargs("RANDOM_MATRIX_TEST")) #500000;
+        if ($test$plusargs("RANDOM_MATRIX_TEST") || $test$plusargs("COVERAGE_TEST")) #500000;
         else #10000;
         $fatal(1,"UVM test timeout");
     end
@@ -39,6 +39,7 @@ module uvm_top_tb;
         else if ($test$plusargs("SCOREBOARD_TEST")) run_test("scoreboard_test");
         else if ($test$plusargs("RAL_TEST")) run_test("ral_test");
         else if ($test$plusargs("RANDOM_MATRIX_TEST")) run_test("random_matrix_test");
+        else if ($test$plusargs("COVERAGE_TEST")) run_test("coverage_test");
         else run_test("interface_test");
     end
 endmodule

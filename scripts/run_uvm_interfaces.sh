@@ -14,7 +14,7 @@ for n in 4 8; do
     mkdir "$run/$n"
     cd "$run/$n"
     xvlog "$root"/rtl/{processing_element/pe_sparse,systolic_array/delay_line,systolic_array/systolic_array,axis/array_axis,apb/apb_control,top/accelerator_top}.v
-    xvlog -sv -i "$root/tb/ral" -i "$root/tb/env" -i "$root/tb/scoreboard" -i "$root/tb/agents/axis_agent" -i "$root/tb/agents/apb_agent" -i "$root/tb/sequences" -L uvm -d "ACCEL_N=$n" -i "$root/tb/tests" \
+    xvlog -sv -i "$root/tb/coverage" -i "$root/tb/ral" -i "$root/tb/env" -i "$root/tb/scoreboard" -i "$root/tb/agents/axis_agent" -i "$root/tb/agents/apb_agent" -i "$root/tb/sequences" -L uvm -d "ACCEL_N=$n" -i "$root/tb/tests" \
         "$root/tb/interfaces/apb_if.sv" "$root/tb/interfaces/axis_if.sv" \
         "$root/tb/uvm/accelerator_pkg.sv" "$root/tb/uvm/uvm_top.sv"
     xelab -L uvm work.uvm_top_tb -s link_sim
@@ -32,10 +32,12 @@ for n in 4 8; do
     check_run "AXIS AGENT" axis.log -testplusarg AXIS_AGENT_TEST
     check_run SCOREBOARD scoreboard.log -testplusarg SCOREBOARD_TEST
     check_run RAL ral.log -testplusarg RAL_TEST
+    check_run COVERAGE coverage.log -testplusarg COVERAGE_TEST
     for seed in "$@"; do
         echo "Random test N=$n seed=$seed"
         check_run RANDOM "random-$seed.log" -testplusarg RANDOM_MATRIX_TEST -testplusarg "JOB_SEED=$seed"
         grep -Fq "RANDOM PASS N=$n seed=$seed jobs=36 " "random-$seed.log"
     done
+    python3 "$root/scripts/uvm_coverage.py" "$run/$n" "$n"
 done
-echo "PASS UVM interfaces, APB, AXIS, scoreboard, RAL and random both sizes"
+echo "PASS UVM interfaces, APB, AXIS, scoreboard, RAL, random and coverage both sizes"
