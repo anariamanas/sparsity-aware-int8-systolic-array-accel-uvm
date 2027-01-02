@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 480" width="1020" height="480" font-family="DejaVu Sans, sans-serif" fill="#17324d">
+<title>Final AXI4-Stream transfer and completion interrupt from the 4×4 top demo</title>
+<rect width="1020" height="480" fill="#f8fafc"/>
+<text x="24" y="34" font-size="24" fill="#17324d" text-anchor="start">Final result under backpressure</text>
+<text x="24" y="58" font-size="15" fill="#17324d" text-anchor="start">4×4 accelerator   /   Job 3   /   V2 with ReLU   /   10 ns clock</text>
+<rect x="254" y="98" width="350" height="315" fill="#fff0d4"/>
+<text x="429" y="89" font-size="15" fill="#995300" text-anchor="middle">Five stalled rising edges</text>
+<text x="648" y="89" font-size="15" fill="#09665b" text-anchor="middle">Transfer</text>
+<text x="722" y="89" font-size="15" fill="#5546ae" text-anchor="middle">IRQ set</text>
+<path d="M219 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="219" y="435" font-size="13" fill="#17324d" text-anchor="middle">1055</text>
+<path d="M289 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="289" y="435" font-size="13" fill="#17324d" text-anchor="middle">1065</text>
+<path d="M359 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="359" y="435" font-size="13" fill="#17324d" text-anchor="middle">1075</text>
+<path d="M429 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="429" y="435" font-size="13" fill="#17324d" text-anchor="middle">1085</text>
+<path d="M499 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="499" y="435" font-size="13" fill="#17324d" text-anchor="middle">1095</text>
+<path d="M569 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="569" y="435" font-size="13" fill="#17324d" text-anchor="middle">1105</text>
+<path d="M639 98v315" stroke="#0d9488" stroke-dasharray="4 3"/>
+<text x="639" y="435" font-size="13" fill="#17324d" text-anchor="middle">1115</text>
+<path d="M709 98v315" stroke="#7867d2" stroke-dasharray="4 3"/>
+<text x="709" y="435" font-size="13" fill="#17324d" text-anchor="middle">1125</text>
+<path d="M779 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="779" y="435" font-size="13" fill="#17324d" text-anchor="middle">1135</text>
+<path d="M849 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="849" y="435" font-size="13" fill="#17324d" text-anchor="middle">1145</text>
+<path d="M919 98v315" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+<text x="919" y="435" font-size="13" fill="#17324d" text-anchor="middle">1155</text>
+<text x="23" y="122" font-size="15" fill="#17324d" text-anchor="start">PCLK</text>
+<path d="M184 125H219V107H254V125H289V107H324V125H359V107H394V125H429V107H464V125H499V107H534V125H569V107H604V125H639V107H674V125H709V107H744V125H779V107H814V125H849V107H884V125H919V107H954" fill="none" stroke="#51657b" stroke-width="2.5"/>
+<text x="23" y="161" font-size="15" fill="#17324d" text-anchor="start">m_axis_y_tvalid</text>
+<path d="M184 146H639V164H954" fill="none" stroke="#00786b" stroke-width="2.5"/>
+<text x="23" y="200" font-size="15" fill="#17324d" text-anchor="start">m_axis_y_tready</text>
+<path d="M184 185H254V203H604V185H954" fill="none" stroke="#00786b" stroke-width="2.5"/>
+<text x="23" y="239" font-size="15" fill="#17324d" text-anchor="start">m_axis_y_tlast</text>
+<path d="M184 242H219V224H954" fill="none" stroke="#00786b" stroke-width="2.5"/>
+<text x="23" y="278" font-size="15" fill="#17324d" text-anchor="start">PSLVERR</text>
+<path d="M184 281H464V263H534V281H954" fill="none" stroke="#b45309" stroke-width="2.5"/>
+<text x="23" y="317" font-size="15" fill="#17324d" text-anchor="start">busy</text>
+<path d="M184 302H639V320H954" fill="none" stroke="#334155" stroke-width="2.5"/>
+<text x="23" y="356" font-size="15" fill="#17324d" text-anchor="start">done</text>
+<path d="M184 359H639V341H709V359H954" fill="none" stroke="#6246b7" stroke-width="2.5"/>
+<text x="23" y="395" font-size="15" fill="#17324d" text-anchor="start">irq</text>
+<path d="M184 398H709V380H954" fill="none" stroke="#6246b7" stroke-width="2.5"/>
+<text x="24" y="435" font-size="14" fill="#17324d" text-anchor="start">Time (ns)</text>
+<text x="24" y="464" font-size="14" fill="#17324d" text-anchor="start">PSLVERR marks an intentional START write while busy. Sample VALID, READY and LAST just before the rising edge.</text>
+</svg>

@@ -1,0 +1,61 @@
+[*] GTKWave 4x4 stream4
+[timestart] 0
+*-8.000000 -1
+[treeopen] top_tb.
+[sst_width] 220
+[signals_width] 230
+[sst_expanded] 0
+@200
+-Control
+@28
+top_tb.PCLK
+@28
+top_tb.PRESETn
+@28
+top_tb.start
+@22
+top_tb.mode[1:0]
+@28
+top_tb.relu_en
+@28
+top_tb.busy
+@200
+-Weights
+@28
+top_tb.s_axis_w_tvalid
+@28
+top_tb.s_axis_w_tready
+@28
+top_tb.s_axis_w_tlast
+@22
+top_tb.s_axis_w_tdata[31:0]
+@200
+-Activations
+@28
+top_tb.s_axis_a_tvalid
+@28
+top_tb.s_axis_a_tready
+@28
+top_tb.s_axis_a_tlast
+@22
+top_tb.s_axis_a_tdata[31:0]
+@200
+-Results
+@28
+top_tb.m_axis_y_tvalid
+@28
+top_tb.m_axis_y_tready
+@28
+top_tb.m_axis_y_tlast
+@22
+top_tb.m_axis_y_tdata[127:0]
+@200
+-Completion
+@24
+top_tb.skip_count[31:0]
+@28
+top_tb.done
+@28
+top_tb.irq
+@24
+top_tb.jobs[31:0]

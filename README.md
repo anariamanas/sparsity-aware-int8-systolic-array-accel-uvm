@@ -27,6 +27,8 @@ gtkwave build/array.vcd
 
 Inspect `y_valid`, `y_ready`, `result` and `y_last`. When the receiver stalls, the core must hold the same result until the transfer completes.
 
+See the [GTKWave walkthrough](docs/waveforms/README.md) for four saved layouts, a signed MAC example and an annotated interrupt timing diagram.
+
 ```bash
 make test N=4
 make test N=8
