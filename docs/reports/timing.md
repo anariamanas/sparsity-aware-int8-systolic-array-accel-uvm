@@ -2,7 +2,35 @@
 
 Vivado 2026.2 routed both arrays out of context on `xc7a100tcsg324-1`. The clock constraint was 10 ns, with `BUFGCTRL_X0Y0` modelling an external clock buffer. The final runs used Explore placement and default physical optimization.
 
-## Routed results
+## Integrated accelerator
+
+The `accelerator_top` runs include APB4 control, the streaming interfaces, the output FIFO and the array. Both configurations met the 10 ns constraint. The smallest hold margin was 42 ps on the 8×8 top.
+
+| Routed metric | 4×4 | 8×8 |
+|---|---:|---:|
+| Slice LUTs | 1,803 | 8,252 |
+| Slice registers | 1,026 | 3,461 |
+| DSPs / block RAM tiles | 0 / 0 | 0 / 0 |
+| Worst setup slack | +0.185 ns | +0.271 ns |
+| Total negative setup slack | 0 ns | 0 ns |
+| Worst hold slack | +0.050 ns | +0.042 ns |
+| Worst pulse width slack | +4.500 ns | +4.020 ns |
+| Failing setup / hold endpoints | 0 / 0 | 0 / 0 |
+| Missing clocks / unconstrained internal endpoints | 0 / 0 | 0 / 0 |
+| Missing input / output delays | 85 / 166 | 149 / 294 |
+
+Both worst setup paths start at a mode selection register and end at a PE accumulator. Routing accounts for over half of each data path delay.
+
+| Size | Start and end pins relative to `datapath/core/` | Logic | Routing | Data path |
+|---|---|---:|---:|---:|
+| 4×4 | `selected_reg[1]/C` → `row[3].col[3].pe/acc_out_reg[17]/D` | 4.143 ns | 5.665 ns | 9.808 ns |
+| 8×8 | `selected_reg[0]_rep__3/C` → `row[3].col[6].pe/acc_out_reg[17]/D` | 4.352 ns | 5.469 ns | 9.821 ns |
+
+Run `bash syn/vivado/scripts/run_top_ooc.sh` from the repository root with Vivado configured. The recorded run was `results/vivado/xc7a100tcsg324-1/top-explore-BtiAkv`. Inspect each size's `summary.txt` in the new directory printed by the script.
+
+External input and output delays depend on the surrounding system. These results cover internal paths only. Board timing and maximum frequency remain unverified.
+
+## Standalone array core
 
 | Metric | 4×4 | 8×8 |
 |---|---:|---:|
@@ -17,7 +45,7 @@ Vivado 2026.2 routed both arrays out of context on `xc7a100tcsg324-1`. The clock
 | Unconstrained internal endpoints | 0 | 0 |
 | Missing input / output delays | 72 / 242 | 136 / 478 |
 
-The smallest hold margin was 23 ps. Recheck timing when integrating the wrapper, clock and reset circuitry. These reports cover constrained internal paths only. Maximum frequency, board-level timing and power savings remain unmeasured.
+The smallest core hold margin was 23 ps. Vivado placed and routed each design independently, so differences between the tables include implementation changes as well as wrapper logic.
 
 ## How the 8×8 design changed
 
@@ -42,7 +70,7 @@ The original PE used the global advance and weight-load controls to select multi
 
 With the same Explore strategy, setup slack improved by 0.814 ns over the lane-0-only trial at a cost of 577 LUTs. The final design used 411 fewer LUTs than the default baseline. The worst path now starts at a mode register replica. Multiplier inputs may remain active during stalls or loads, so assess switching activity before making power claims.
 
-## Reproduce on a fresh checkout
+## Reproduce the standalone core runs
 
 Run from the repository root with Vivado available. The synthesis script refreshes standard synthesis checkpoints. Archive older checkpoints first if needed.
 
