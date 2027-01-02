@@ -7,4 +7,10 @@ package accelerator_pkg;
     typedef virtual axis_if #(8*N) input_vif_t;
     typedef virtual axis_if #(32*N) output_vif_t;
     `include "interface_test.svh"
+    `include "apb_item.svh"
+    `include "apb_driver.svh"
+    `include "apb_monitor.svh"
+    `include "apb_agent.svh"
+    `include "apb_register_seq.svh"
+    `include "apb_agent_test.svh"
 endpackage
