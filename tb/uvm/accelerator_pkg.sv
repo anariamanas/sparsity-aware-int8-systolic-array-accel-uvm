@@ -26,4 +26,6 @@ package accelerator_pkg;
     `include "accelerator_regs.svh"
     `include "apb_reg_adapter.svh"
     `include "ral_test.svh"
+    `include "random_stimulus.svh"
+    `include "random_matrix_test.svh"
 endpackage

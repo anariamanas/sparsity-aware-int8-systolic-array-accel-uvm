@@ -2,6 +2,11 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+# Pass one or more decimal seeds to replay selected random runs.
+if (( $# == 0 )); then set -- 42 2027; fi
+for seed in "$@"; do
+    [[ $seed =~ ^(0|[1-9][0-9]{0,8})$ ]] || { echo "Invalid seed: $seed" >&2; exit 2; }
+done
 mkdir -p build
 run=$(mktemp -d "$root/build/uvm_interfaces-XXXXXX")
 echo "Logs: $run"
@@ -27,5 +32,10 @@ for n in 4 8; do
     check_run "AXIS AGENT" axis.log -testplusarg AXIS_AGENT_TEST
     check_run SCOREBOARD scoreboard.log -testplusarg SCOREBOARD_TEST
     check_run RAL ral.log -testplusarg RAL_TEST
+    for seed in "$@"; do
+        echo "Random test N=$n seed=$seed"
+        check_run RANDOM "random-$seed.log" -testplusarg RANDOM_MATRIX_TEST -testplusarg "JOB_SEED=$seed"
+        grep -Fq "RANDOM PASS N=$n seed=$seed jobs=36 " "random-$seed.log"
+    done
 done
-echo "PASS UVM interfaces, APB, AXIS, scoreboard and RAL both sizes"
+echo "PASS UVM interfaces, APB, AXIS, scoreboard, RAL and random both sizes"
