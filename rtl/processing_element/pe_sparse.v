@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 //=====================================================================
 // Module   : pe_sparse
 // File     : rtl/processing_element/pe_sparse.v
@@ -24,7 +25,7 @@
 //
 // A multiply with a zero operand adds nothing to the answer,
 // so we can SKIP it. Skipping saves switching activity, which
-// saves dynamic power. The final answer never changes.
+// can reduce dynamic power. The final answer never changes.
 //
 // MODES
 // -----
@@ -44,7 +45,9 @@
 
 module pe_sparse #(
     // Hardware flavor, fixed at synthesis time
-    parameter COMPILE_MODE = 2
+    parameter COMPILE_MODE = 2,
+    // Default keeps the standalone PE's idle operand isolation.
+    parameter LOCAL_OPERANDS = 1'b0
 ) (
     //------------- clock and control -------------
     input  wire               clk,         // system clock
@@ -55,7 +58,7 @@ module pe_sparse #(
 
     //------------- data in -------------
     input  wire               valid_in,    // 1 = act_in is real data
-    input  wire               last_in,     // 1 = last element of a row
+    input  wire               last_in,     // 1 = final activation row of the tile
     input  wire signed [7:0]  act_in,      // activation  (INT8)
     input  wire signed [7:0]  weight_in,   // new weight  (INT8)
     input  wire signed [31:0] acc_in,      // partial sum (INT32)
@@ -138,15 +141,19 @@ module pe_sparse #(
     //=================================================================
     // When a MAC is skipped, force BOTH multiplier inputs to 0.
     // The multiplier then has nothing to switch, so it burns
-    // almost no dynamic power. This is the whole point of the
+    // less power if preserved in synthesis. This is the whole point of the
     // project, so we can measure it later with SAIF power flow.
     //=================================================================
 
     wire signed [7:0] mul_a;   // multiplier input : activation
     wire signed [7:0] mul_b;   // multiplier input : weight
 
-    assign mul_a = do_mac ? act_in : 8'sd0;
-    assign mul_b = do_mac ? w_reg  : 8'sd0;
+    // Local isolation depends only on valid, mode and operand values.
+    // The multiplier may stay active on a stall or load, but register
+    // priority still prevents a MAC update or a new skip event then.
+    wire use_operands = LOCAL_OPERANDS ? mac_requested : do_mac;
+    assign mul_a = use_operands ? act_in : 8'sd0;
+    assign mul_b = use_operands ? w_reg  : 8'sd0;
 
     //=================================================================
     // STEP 5 : Multiply and accumulate arithmetic
@@ -164,7 +171,7 @@ module pe_sparse #(
     assign product_ext = {{16{product[15]}}, product};
     assign acc_next    = acc_in + product_ext;
 
-    // Note : when do_mac = 0, mul_a and mul_b are both 0,
+    // Note : when use_operands = 0, mul_a and mul_b are both 0,
     // so acc_next = acc_in + 0 = acc_in.
     // A skipped MAC therefore forwards the partial sum unchanged.
 

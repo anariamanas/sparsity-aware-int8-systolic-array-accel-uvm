@@ -83,3 +83,16 @@ Thumbs.db
 *~
 *.vvp
 results/simulation/
+
+build/
+
+results/
+
+*.pyc
+
+# Vivado generated metadata
+vivado_featurestore.json
+
+# Vivado implementation generated files
+/clockInfo.txt
+/tight_setup_hold_pins.txt

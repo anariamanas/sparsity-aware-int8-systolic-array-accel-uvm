@@ -775,22 +775,14 @@ module pe_sparse_tb;
 
                     if (t_valid) begin
 
-                        if (expected_mac[d]) begin
-
-                            expected_acc[d] = reference_mac(
-                                t_act,
-                                expected_weight,
-                                t_acc
-                            );
-
-                        end else begin
-
-                            // Valid skipped MAC:
-                            // forward partial sum unchanged.
+                        // Check arithmetic independently of the skip predictor.
+                        // Only the standalone runtime PE suppresses reserved mode.
+                        if (d == 2 && t_mode == RESERVED)
                             expected_acc[d] = t_acc;
-
-                        end
-
+                        else
+                            expected_acc[d] = reference_mac(
+                                t_act, expected_weight, t_acc
+                            );
                     end
 
                     // Invalid cycles hold the accumulator.

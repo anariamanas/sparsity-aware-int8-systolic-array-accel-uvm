@@ -347,4 +347,24 @@ module pe_sparse_sva #(
         assert property (p_skipped_mac_forwards_partial_sum)
         else $error("PE assertion failed: skipped MAC changed partial sum");
 
+    // Step 12: Check the registered result of each expected active MAC.
+    // Extend both operands before multiplying. The 32-bit sum wraps
+    // exactly as the output register does. Use the stored weight.
+    logic signed [31:0] activation_32, weight_32, expected_sum;
+
+    always_comb begin
+        activation_32 = {{24{act_in[7]}}, act_in};
+        weight_32     = {{24{weight_out[7]}}, weight_out};
+        expected_sum  = acc_in + activation_32 * weight_32;
+    end
+
+    property p_active_mac_result;
+        @(posedge clk) disable iff (!rst_n)
+        expected_do_mac |=> (acc_out == $past(expected_sum));
+    endproperty
+
+    a_active_mac_result:
+        assert property (p_active_mac_result)
+        else $error("PE assertion failed: incorrect active MAC result");
+
 endmodule
